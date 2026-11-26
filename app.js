@@ -1,19 +1,16 @@
-const {yachts,whatsapp}=window.MAWJ;
+const {whatsapp:_w}=window.MAWJ;const CFG=window.MAWJ_CONFIG,whatsapp=CFG.whatsapp||_w;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const fmt=n=>n.toLocaleString("ar-EG");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const ymd=API.util.ymd;
 const today=ymd(new Date());
 const dateAr=v=>new Date(v+"T12:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
-let dateSel=today,guestsF=Math.max(1,+$("#f-guests").value||1);
+let dateSel=today,guestsF=Math.max(1,+$("#f-guests").value||1),trips=[];
 $("#f-date").min=today;$("#f-date").value=today;
 $("#wa").href=`https://wa.me/${whatsapp}`;
-$("#minp").dataset.n=Math.min(...yachts.map(y=>y.price));
+if(API.mode==="local")$("#demo-note").hidden=false;
 
-/* seats: demo bookings seeded by date + yacht (replace with real data later) */
-function booked(y,date){let h=0;for(const c of date+y.id)h=(h*31+c.charCodeAt(0))>>>0;return Math.min(y.capacity,Math.floor(y.capacity*(.15+(h%75)/100)))}
-function departed(y,date){if(date!==today)return date<today;const [hh,mm]=y.time.split(":").map(Number),n=new Date();return n.getHours()*60+n.getMinutes()>=hh*60+mm}
-const left=(y,date)=>y.capacity-booked(y,date);
+const departed=(y,date)=>{if(date!==today)return date<today;const [hh,mm]=y.time.split(":").map(Number),n=new Date();return n.getHours()*60+n.getMinutes()>=hh*60+mm};
 
 /* date strip */
 const chips=$("#chips");
@@ -23,44 +20,72 @@ function pick(v){dateSel=v;$$(".chip",chips).forEach(x=>x.classList.toggle("on",
 /* trips */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 const watch=()=>$$(".reveal:not([data-w])").forEach((el,i)=>{el.dataset.w=1;el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
-function render(){
-  const list=yachts.filter(y=>left(y,dateSel)>=guestsF||departed(y,dateSel)).sort((a,b)=>a.time.localeCompare(b.time));
+let rid=0;
+async function render(){
+  const my=++rid;$("#grid").classList.add("busy");
+  try{trips=await API.getTrips(dateSel)}catch(e){if(my===rid){$("#grid").innerHTML="";$("#empty").hidden=false;$("#empty").textContent="تعذر تحميل الرحلات. تأكد من الاتصال وحاول تاني."}return}
+  if(my!==rid)return;$("#grid").classList.remove("busy");
+  $("#empty").textContent="مفيش رحلة فيها أماكن كفاية في اليوم ده. جرب يوم تاني أو عدد أفراد أقل.";
+  const list=trips.filter(y=>y.seats_left>=guestsF||departed(y,dateSel)).sort((a,b)=>a.time.localeCompare(b.time));
   $("#empty").hidden=list.length>0;
-  $("#grid").innerHTML=list.map(y=>{const l=left(y,dateSel),gone=departed(y,dateSel),full=l<=0,off=gone||full,pct=Math.round((y.capacity-l)/y.capacity*100),low=l<=8&&!off;
+  const mp=trips.length?Math.min(...trips.map(y=>y.price)):0;if(mp){const el=$("#minp");el.dataset.n=mp;if(el.dataset.done)el.textContent=fmt(mp)}
+  $("#grid").innerHTML=list.map(y=>{const l=Math.max(0,y.seats_left),gone=departed(y,dateSel),full=l<=0,off=gone||full,pct=Math.round((y.capacity-l)/y.capacity*100),low=l<=8&&!off;
   return `<button class="card reveal" data-id="${y.id}" ${off?"disabled":""}><div class="ph"><img src="${y.img}" alt="${y.name}" loading="lazy" style="object-position:${y.pos}"><span class="tag">${y.type}</span><span class="time">${y.time}</span><span class="pr">${fmt(y.price)} ج.م <small>/ للفرد</small></span></div><div class="cb"><h3>${y.name}</h3><div class="muted">${y.stops}</div><div class="meta"><span>${fmt(y.hours)} ساعات</span><span>سعة ${fmt(y.capacity)} فرد</span></div><div class="seats"><i style="width:${pct}%" class="${low?"low":""}"></i></div><div class="sl ${low?"low":""}">${gone?"الرحلة انتهت":full?"مكتملة":`متبقي ${fmt(l)} من ${fmt(y.capacity)}`}</div><span class="more">${off?"غير متاحة":"احجز مكانك"}</span></div></button>`}).join("");
   watch();
 }
 $("#search").onsubmit=e=>{e.preventDefault();guestsF=Math.max(1,+$("#f-guests").value||1);const v=$("#f-date").value;if(v&&v>=today){const k=$$(".chip",chips).find(c=>c.dataset.d===v);if(k)pick(v);else{dateSel=v;$$(".chip",chips).forEach(x=>x.classList.remove("on"));render()}}else render();$("#fleet").scrollIntoView()};
-$("#grid").onclick=e=>{const c=e.target.closest(".card");if(c&&!c.disabled)openTrip(yachts.find(y=>y.id===c.dataset.id))};
+$("#grid").onclick=e=>{const c=e.target.closest(".card");if(c&&!c.disabled)openTrip(trips.find(y=>y.id===c.dataset.id))};
 $("#grid").addEventListener("pointermove",e=>{if(reduce||e.pointerType!=="mouse")return;const c=e.target.closest(".card");if(!c||c.disabled)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg) translateY(-6px)`});
 $("#grid").addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c)c.style.transform=""});
 
-/* booking flow: seats x price per person */
-const dlg=$("#dlg");$("#close").onclick=()=>dlg.close();
-dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+/* booking flow: seats -> contact -> InstaPay + screenshot */
+const dlg=$("#dlg");$("#close").onclick=()=>{dlg.close();render()};
+dlg.addEventListener("click",e=>{if(e.target===dlg){dlg.close();render()}});
 function openTrip(y){
-  const date=dateSel,l=left(y,date);let n=Math.min(Math.max(guestsF,1),l),step=0;
+  const date=dateSel,l=y.seats_left;let n=Math.min(Math.max(guestsF,1),l),step=0,bk=null,busy=false;
+  const ip=CFG.instapay||{};
   $("#dbody").innerHTML=`<div class="dh"><img src="${y.img}" alt="" style="object-position:${y.pos}"></div>
   <div class="dp"><h2>${y.name}</h2><div class="muted">${y.type} - ${dateAr(date)} - الساعة ${y.time} - ${fmt(y.hours)} ساعات</div>
-  <div class="bar"><i class="on"></i><i></i></div>
-  <div class="pane on" data-p="0"><p class="muted" style="margin-top:0">${y.about}</p><div class="feat">${y.feat.map(f=>`<span>${f}</span>`).join("")}</div>
-    <div class="ctr"><div><b>عدد الأفراد</b><small>متبقي ${fmt(l)} مكان</small></div><div class="stp"><button type="button" id="mi" aria-label="أقل">−</button><output id="n">${fmt(n)}</output><button type="button" id="pl" aria-label="أكتر">+</button></div></div>
+  <div class="bar"><i class="on"></i><i></i><i></i></div>
+  <div class="pane on" data-p="0"><p class="muted" style="margin-top:0">${y.about||""}</p><div class="feat">${(y.feat||[]).map(f=>`<span>${f}</span>`).join("")}</div>
+    <div class="ctr"><div><b>عدد الأفراد</b><small id="lf">متبقي ${fmt(l)} مكان</small></div><div class="stp"><button type="button" id="mi" aria-label="أقل">−</button><output id="n">${fmt(n)}</output><button type="button" id="pl" aria-label="أكتر">+</button></div></div>
     <div class="sum"><div><span>سعر الفرد</span><span>${fmt(y.price)} ج.م</span></div><div class="t"><span>الإجمالي</span><span id="tot"></span></div></div></div>
-  <div class="pane" data-p="1"><div class="row"><label>الاسم<input id="d-name" autocomplete="name"></label><label>رقم الموبايل<input id="d-phone" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></label></div><div class="err" id="e1"></div><div class="sum" id="sum"></div><p class="note">ده طلب حجز وليس تأكيدا. مالك اليخت بيأكد المكان وطريقة الدفع على واتساب.</p></div>
+  <div class="pane" data-p="1"><div class="row"><label>الاسم<input id="d-name" autocomplete="name"></label><label>رقم الموبايل<input id="d-phone" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></label></div><div class="sum" id="sum"></div><p class="note">هنحجزلك الأماكن ${fmt(CFG.holdHours||2)} ساعات لحد ما تحول وترفع صورة التحويل.</p></div>
+  <div class="pane" data-p="2"><div class="sum"><div><span>كود الحجز</span><span class="code" id="bcode"></span></div><div class="t"><span>المطلوب تحويله</span><span id="bamt"></span></div></div>
+    <div class="ipay"><b>حوّل على InstaPay</b><div class="ipr"><span>العنوان</span><button type="button" class="cp" data-v="${ip.handle||""}">${ip.handle||""}</button></div><div class="ipr"><span>الرقم</span><button type="button" class="cp" data-v="${ip.phone||""}">${ip.phone||""}</button></div><div class="ipr"><span>الاسم</span><em>${ip.name||""}</em></div></div>
+    <label class="up"><input type="file" id="d-file" accept="image/*"><span id="up-t">ارفع صورة التحويل</span></label><img id="up-prev" alt="" hidden>
+    <p class="note">اكتب كود الحجز في بيانات التحويل لو أمكن. الحجز بيتأكد بعد ما المالك يراجع التحويل.</p></div>
+  <div class="pane" data-p="3"><div class="done"><div class="ok">✓</div><h3>وصل طلبك</h3><p class="muted" id="done-t"></p><div class="sum"><div><span>كود الحجز</span><span class="code" id="dcode"></span></div></div><a class="btn" id="d-wa" target="_blank" rel="noopener" style="display:block">ابعت الكود على واتساب</a></div></div>
+  <div class="err" id="err"></div>
   <div class="nav"><button class="btn ghost" id="back" hidden>رجوع</button><button class="btn" id="next">التالي</button></div></div>`;
+  const err=m=>$("#err").textContent=m||"";
   const upd=()=>{$("#n").textContent=fmt(n);$("#tot").textContent=`${fmt(n)} × ${fmt(y.price)} = ${fmt(n*y.price)} ج.م`;$("#mi").disabled=n<=1;$("#pl").disabled=n>=l};
   $("#mi").onclick=()=>{if(n>1){n--;upd()}};$("#pl").onclick=()=>{if(n<l){n++;upd()}};upd();
-  const go=k=>{step=k;$$(".pane").forEach(p=>p.classList.toggle("on",+p.dataset.p===k));$$(".bar i").forEach((i,j)=>i.classList.toggle("on",j<=k));$("#back").hidden=k===0;$("#e1").textContent="";$("#next").textContent=k===1?"ابعت الطلب على واتساب":"التالي";if(k===1)$("#sum").innerHTML=`<div><span>اليخت</span><span>${y.name}</span></div><div><span>الموعد</span><span>${dateAr(date)} - ${y.time}</span></div><div><span>الأفراد</span><span>${fmt(n)}</span></div><div class="t"><span>الإجمالي</span><span>${fmt(n*y.price)} ج.م</span></div>`};
+  $$(".cp").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.v)}catch(e){}const o=b.textContent;b.textContent="تم النسخ";setTimeout(()=>b.textContent=o,1200)});
+  $("#d-file").onchange=e=>{const f=e.target.files[0];if(!f)return;$("#up-t").textContent=f.name;const p=$("#up-prev");p.src=URL.createObjectURL(f);p.hidden=false};
+  const go=k=>{step=k;err();$$(".pane").forEach(p=>p.classList.toggle("on",+p.dataset.p===k));$$(".bar i").forEach((i,j)=>i.classList.toggle("on",j<=Math.min(k,2)));$("#back").hidden=k!==1;$("#next").hidden=k===3;$("#next").textContent=k===1?"احجز المكان":k===2?"إرسال الطلب":"التالي";
+    if(k===1)$("#sum").innerHTML=`<div><span>اليخت</span><span>${y.name}</span></div><div><span>الموعد</span><span>${dateAr(date)} - ${y.time}</span></div><div><span>الأفراد</span><span>${fmt(n)}</span></div><div class="t"><span>الإجمالي</span><span>${fmt(n*y.price)} ج.م</span></div>`;
+    $("#dbody").parentElement.scrollTo?.(0,0)};
   $("#back").onclick=()=>go(0);
-  $("#next").onclick=()=>{
+  $("#next").onclick=async()=>{
+    if(busy)return;
     if(step===0)return go(1);
-    const name=$("#d-name").value.trim(),ph=$("#d-phone").value.replace(/\s|-/g,"");let m="";
-    if(name.length<2)m="اكتب اسمك.";else if(!/^(\+?20|0)?1[0125]\d{8}$/.test(ph))m="رقم الموبايل غير صحيح.";
-    $("#e1").textContent=m;if(m)return;
-    const msg=`مرحبا، عايز أحجز في رحلة "${y.name}" - مرسى مطروح.\nالتاريخ: ${dateAr(date)}\nالموعد: ${y.time}\nعدد الأفراد: ${n}\nسعر الفرد: ${y.price} ج.م\nالإجمالي: ${n*y.price} ج.م\nالاسم: ${name}\nالموبايل: ${ph}`;
-    window.__lastWA=`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`;
-    if(!window.__noOpen)window.open(window.__lastWA,"_blank","noopener");
-    $("#dbody").querySelector(".dp").innerHTML=`<h2>وصل طلبك</h2><p class="muted">${fmt(n)} أفراد على ${y.name}، ${dateAr(date)} الساعة ${y.time}. الإجمالي ${fmt(n*y.price)} ج.م. كمّل على واتساب وهيأكدلك المالك. لو الصفحة ما اتفتحتش اضغط الزر.</p><a class="btn" style="display:block" target="_blank" rel="noopener" href="${window.__lastWA}">افتح واتساب</a>`;
+    const btn=$("#next"),lab=btn.textContent;
+    if(step===1){
+      const name=$("#d-name").value.trim(),ph=$("#d-phone").value.replace(/\s|-/g,"");
+      if(name.length<2)return err("اكتب اسمك.");if(!/^(\+?20|0)?1[0125]\d{8}$/.test(ph))return err("رقم الموبايل غير صحيح.");
+      busy=true;btn.disabled=true;btn.textContent="جاري الحجز...";
+      try{bk=await API.createBooking({yacht_id:y.id,date,seats:n,name,phone:ph});$("#bcode").textContent=bk.code;$("#bamt").textContent=fmt(bk.total)+" ج.م";go(2)}
+      catch(e){err(e.message);if(e.code==="FULL"||e.code==="PAST"){setTimeout(()=>{dlg.close();render()},1800)}}
+      busy=false;btn.disabled=false;if(step===1)btn.textContent=lab;return}
+    if(step===2){
+      const f=$("#d-file").files[0];if(!f)return err("ارفع صورة التحويل الأول.");
+      busy=true;btn.disabled=true;btn.textContent="جاري الرفع...";
+      try{await API.attachProof(bk.id,bk.code,f);$("#dcode").textContent=bk.code;$("#done-t").textContent=`${fmt(n)} أفراد على ${y.name}، ${dateAr(date)} الساعة ${y.time}. المبلغ ${fmt(bk.total)} ج.م. المالك هيراجع التحويل ويأكد لك على واتساب.`;
+        $("#d-wa").href=`https://wa.me/${whatsapp}?text=${encodeURIComponent(`مرحبا، حجزي كود ${bk.code} على "${y.name}" - ${dateAr(date)} ${y.time} - ${n} أفراد - ${bk.total} ج.م. حولت المبلغ على InstaPay.`)}`;go(3)}
+      catch(e){err(e.message||"تعذر الرفع، حاول تاني.")}
+      busy=false;btn.disabled=false;if(step===2)btn.textContent=lab;
+    }
   };
   dlg.showModal();
 }
@@ -85,4 +110,5 @@ addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 /* counters */
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const n=+e.target.dataset.n;if(reduce){e.target.textContent=fmt(n);return}let s=null;const go=ts=>{s??=ts;const p=Math.min((ts-s)/1800,1);e.target.textContent=fmt(Math.round(n*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(go)};requestAnimationFrame(go)}),{threshold:.6});
 $$("[data-n]").forEach(el=>cio.observe(el));
-if(yachts.every(y=>departed(y,today)||left(y,today)<=0)){const t=new Date();t.setDate(t.getDate()+1);pick(ymd(t))}else render();watch();
+
+(async()=>{try{const t=await API.getTrips(today);if(t.length&&t.every(y=>departed(y,today)||y.seats_left<=0)){const d=new Date();d.setDate(d.getDate()+1);pick(ymd(d))}else render()}catch(e){render()}watch()})();
