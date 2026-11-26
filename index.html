@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موج | حجز يخوت في مصر</title>
+<meta name="description" content="احجز يخت أو قارب لرحلة بحرية في الإسكندرية والغردقة وشرم الشيخ والجونة.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="#"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M2 20c5 0 5-5 10-5s5 5 10 5 5-5 10-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M2 27c5 0 5-5 10-5s5 5 10 5 5-5 10-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".5"/><path d="M16 3v12M16 3l8 10H16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>موج</a>
+<nav><a href="#fleet">الأسطول</a><a href="#how">إزاي تحجز</a><a href="#faq">أسئلة</a></nav></header>
+
+<section class="hero">
+  <div class="sun"></div>
+  <h1>البحر ليك<br>لوحدك أو مع صحابك</h1>
+  <p>يخوت وقوارب بطاقمها في كل موانئ مصر. اختار، احسب السعر، وابعت الطلب على واتساب.</p>
+  <form id="search" class="search">
+    <label>المدينة<select id="f-city"><option value="">كل المدن</option></select></label>
+    <label>التاريخ<input type="date" id="f-date"></label>
+    <label>عدد الأفراد<input type="number" id="f-guests" min="1" value="6"></label>
+    <button>ابحث</button>
+  </form>
+</section>
+
+<section id="fleet" class="wrap">
+  <div class="head"><h2>الأسطول</h2>
+    <div class="chips" id="chips"></div></div>
+  <div class="grid" id="grid"></div>
+  <p id="empty" class="muted" hidden>مفيش مراكب مناسبة. جرب مدينة تانية أو عدد أفراد أقل.</p>
+</section>
+
+<section id="how" class="wrap how">
+  <h2>إزاي تحجز</h2>
+  <ol><li><b>اختار المركب</b><span>حسب المدينة وعدد الأفراد.</span></li>
+  <li><b>حدد المدة</b><span>بالساعة أو يوم كامل، والسعر بيتحسب قدامك.</span></li>
+  <li><b>ابعت الطلب</b><span>بيفتح واتساب برسالة جاهزة، والمالك يأكد التوفر.</span></li>
+  <li><b>ادفع عربون</b><span>والباقي يوم الرحلة.</span></li></ol>
+</section>
+
+<section id="faq" class="wrap faq">
+  <h2>أسئلة شائعة</h2>
+  <details><summary>السعر شامل إيه؟</summary><p>الطاقم والوقود والتأمين الأساسي. الأكل والمشروبات والمعدات الإضافية حسب الاتفاق.</p></details>
+  <details><summary>لو الجو سيء؟</summary><p>الرحلة بتتأجل لموعد تاني من غير رسوم، أو العربون يترد.</p></details>
+  <details><summary>أقدر ألغي؟</summary><p>إلغاء مجاني قبل الرحلة بـ 72 ساعة. بعدها بتتخصم نسبة من العربون.</p></details>
+</section>
+<footer>موج. نموذج تجريبي، الأسعار والمراكب أمثلة.</footer>
+
+<dialog id="dlg"><form method="dialog" class="x"><button aria-label="إغلاق">×</button></form><div id="dbody"></div></dialog>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
