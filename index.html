@@ -3,49 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>موج | حجز يخوت في مصر</title>
-<meta name="description" content="احجز يخت أو قارب لرحلة بحرية في الإسكندرية والغردقة وشرم الشيخ والجونة.">
-<link rel="stylesheet" href="style.css">
+<title>موج | رحلات اليخوت في مصر</title>
+<meta name="description" content="احجز يخت أو مركب لرحلة بحرية في الإسكندرية والغردقة وشرم الشيخ والجونة.">
+<meta property="og:title" content="موج | رحلات اليخوت في مصر"><meta property="og:image" content="media/hero.jpg">
+<link rel="preload" as="image" href="media/hero.jpg">
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="#"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M2 20c5 0 5-5 10-5s5 5 10 5 5-5 10-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M2 27c5 0 5-5 10-5s5 5 10 5 5-5 10-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".5"/><path d="M16 3v12M16 3l8 10H16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>موج</a>
-<nav><a href="#fleet">الأسطول</a><a href="#how">إزاي تحجز</a><a href="#faq">أسئلة</a></nav></header>
+<div class="progress" id="prog"></div>
+<header class="top" id="top"><a class="logo" href="#home"><svg width="28" height="28" viewBox="0 0 32 32"><path d="M2 21c5 0 5-5 10-5s5 5 10 5 5-5 10-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M2 28c5 0 5-5 10-5s5 5 10 5 5-5 10-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".5"/><path d="M16 3v13M16 3l9 11H16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span>موج</span></a>
+<nav><a href="#story">الرحلة</a><a href="#fleet">الأسطول</a><a href="#packs">الباقات</a><a href="#how">الحجز</a><a href="#faq">أسئلة</a></nav>
+<a class="pill" href="#fleet">احجز رحلتك</a></header>
 
-<section class="hero">
-  <div class="sun"></div>
-  <h1>البحر ليك<br>لوحدك أو مع صحابك</h1>
-  <p>يخوت وقوارب بطاقمها في كل موانئ مصر. اختار، احسب السعر، وابعت الطلب على واتساب.</p>
-  <form id="search" class="search">
-    <label>المدينة<select id="f-city"><option value="">كل المدن</option></select></label>
-    <label>التاريخ<input type="date" id="f-date"></label>
-    <label>عدد الأفراد<input type="number" id="f-guests" min="1" value="6"></label>
-    <button>ابحث</button>
-  </form>
+<section class="hero" id="home">
+  <video id="hv" class="bgv" muted loop playsinline autoplay preload="auto" poster="media/hero.jpg"><source src="media/hero.mp4" type="video/mp4"></video>
+  <div class="veil"></div>
+  <div class="hero-in">
+    <p class="eyebrow">رحلات يخوت خاصة في مصر</p>
+    <h1><span class="w">البحر</span> <span class="w">ليك</span><br><span class="w">لوحدك</span> <span class="w">أو</span> <span class="w">مع</span> <span class="w">صحابك</span></h1>
+    <p class="lead">يخوت ومراكب بطاقمها في أجمل موانئ مصر. اختار المركب، احسب السعر قدامك، وأكد الحجز في دقيقتين.</p>
+    <form id="search" class="search glass">
+      <label>المدينة<select id="f-city"><option value="">كل المدن</option></select></label>
+      <label>التاريخ<input type="date" id="f-date"></label>
+      <label>عدد الأفراد<input type="number" id="f-guests" min="1" value="6"></label>
+      <button class="btn">ابحث عن مركب</button>
+    </form>
+  </div>
+  <a class="cue" href="#story" aria-label="انزل"><i></i></a>
+</section>
+
+<section class="stats wrap"><div><b data-n="120">0</b><span>مركب ويخت</span></div><div><b data-n="6">0</b><span>مدن ساحلية</span></div><div><b data-n="4800">0</b><span>رحلة منفذة</span></div><div><b data-n="98">0</b><span>% تقييمات ممتازة</span></div></section>
+
+<section id="story" class="story">
+  <div class="sticky">
+    <video id="sv" class="bgv" muted loop playsinline preload="metadata" poster="media/story.jpg"><source src="media/story.mp4" type="video/mp4"></video>
+    <div class="veil dark"></div>
+    <div class="scenes">
+      <div class="scene on"><small>٠١</small><h2>اختار اليوم</h2><p>غروب هادي، عيد ميلاد، أو يوم صيد. حدد التاريخ وعدد الأفراد.</p></div>
+      <div class="scene"><small>٠٢</small><h2>ابدأ من الميناء</h2><p>طاقم محترف ومركب مجهز بالكامل. بتركب وتسيب الباقي علينا.</p></div>
+      <div class="scene"><small>٠٣</small><h2>والبحر يتكلم</h2><p>مياه صافية، جزر، وغطس. رحلة تفضل في بالك.</p></div>
+    </div>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+  </div>
 </section>
 
 <section id="fleet" class="wrap">
-  <div class="head"><h2>الأسطول</h2>
-    <div class="chips" id="chips"></div></div>
+  <div class="head reveal"><div><p class="eyebrow dk">الأسطول</p><h2>اختار مركبك</h2></div><div class="chips" id="chips"></div></div>
   <div class="grid" id="grid"></div>
   <p id="empty" class="muted" hidden>مفيش مراكب مناسبة. جرب مدينة تانية أو عدد أفراد أقل.</p>
 </section>
 
+<section id="packs" class="packs">
+  <div class="wrap">
+    <div class="head reveal"><div><p class="eyebrow">باقات جاهزة</p><h2>لكل مناسبة رحلة</h2></div></div>
+    <div class="pgrid">
+      <article class="pk reveal" style="--h:28"><h3>غروب الشمس</h3><p>ساعتين على الماء وقت الذهب، مع مشروبات وموسيقى هادية.</p><span>تبدأ من ٣٬٥٠٠ ج.م</span></article>
+      <article class="pk reveal" style="--h:340"><h3>عيد ميلاد وخطوبة</h3><p>ديكور، تورتة، مصور، وسطح مجهز للمفاجأة.</p><span>تبدأ من ٧٬٠٠٠ ج.م</span></article>
+      <article class="pk reveal" style="--h:190"><h3>يوم صيد وغطس</h3><p>معدات كاملة وقبطان يعرف أماكن السمك والشعاب.</p><span>تبدأ من ٥٬٠٠٠ ج.م</span></article>
+      <article class="pk reveal" style="--h:160"><h3>رحلات شركات</h3><p>يوم فريق على المياه بتنظيم وأكل وفواتير رسمية.</p><span>تبدأ من ١٥٬٠٠٠ ج.م</span></article>
+    </div>
+  </div>
+</section>
+
 <section id="how" class="wrap how">
-  <h2>إزاي تحجز</h2>
-  <ol><li><b>اختار المركب</b><span>حسب المدينة وعدد الأفراد.</span></li>
-  <li><b>حدد المدة</b><span>بالساعة أو يوم كامل، والسعر بيتحسب قدامك.</span></li>
-  <li><b>ابعت الطلب</b><span>بيفتح واتساب برسالة جاهزة، والمالك يأكد التوفر.</span></li>
-  <li><b>ادفع عربون</b><span>والباقي يوم الرحلة.</span></li></ol>
+  <div class="head reveal"><div><p class="eyebrow dk">الحجز</p><h2>أربع خطوات وبس</h2></div></div>
+  <ol class="steps"><li class="reveal"><b>اختار</b><span>المركب حسب المدينة والعدد.</span></li><li class="reveal"><b>حدد</b><span>المدة والإضافات والسعر بيتحسب فورا.</span></li><li class="reveal"><b>أرسل</b><span>طلبك بيوصل المالك على واتساب.</span></li><li class="reveal"><b>أكد</b><span>بعربون صغير والباقي يوم الرحلة.</span></li></ol>
 </section>
 
 <section id="faq" class="wrap faq">
-  <h2>أسئلة شائعة</h2>
-  <details><summary>السعر شامل إيه؟</summary><p>الطاقم والوقود والتأمين الأساسي. الأكل والمشروبات والمعدات الإضافية حسب الاتفاق.</p></details>
-  <details><summary>لو الجو سيء؟</summary><p>الرحلة بتتأجل لموعد تاني من غير رسوم، أو العربون يترد.</p></details>
-  <details><summary>أقدر ألغي؟</summary><p>إلغاء مجاني قبل الرحلة بـ 72 ساعة. بعدها بتتخصم نسبة من العربون.</p></details>
+  <div class="head reveal"><div><p class="eyebrow dk">أسئلة</p><h2>قبل ما تحجز</h2></div></div>
+  <details class="reveal"><summary>السعر شامل إيه؟</summary><p>الطاقم والوقود والتأمين الأساسي. الأكل والمشروبات والإضافات حسب الاتفاق.</p></details>
+  <details class="reveal"><summary>لو الجو سيء؟</summary><p>الرحلة بتتأجل لموعد تاني من غير رسوم، أو العربون يترد.</p></details>
+  <details class="reveal"><summary>أقدر ألغي؟</summary><p>إلغاء مجاني قبل الرحلة بـ ٧٢ ساعة. بعدها بتتخصم نسبة من العربون.</p></details>
 </section>
-<footer>موج. نموذج تجريبي، الأسعار والمراكب أمثلة.</footer>
 
-<dialog id="dlg"><form method="dialog" class="x"><button aria-label="إغلاق">×</button></form><div id="dbody"></div></dialog>
+<section class="cta"><h2>جاهز للبحر؟</h2><a class="btn big" href="#fleet">اختار مركبك دلوقتي</a></section>
+<footer><div>موج. أمثلة تجريبية للمراكب والأسعار.</div><small>الفيديو من Pexels والصور من Unsplash، ترخيص مجاني للاستخدام التجاري.</small></footer>
+
+<a class="wa" id="wa" target="_blank" rel="noopener" aria-label="واتساب"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-4.2A8.5 8.5 0 1 1 8.300 18.800z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .8c-1-.4-2-1.400-2.400-2.400l.8-1-1-2z" fill="currentColor" stroke="none"/></svg></a>
+
+<dialog id="dlg"><button class="close" id="close" aria-label="إغلاق">×</button><div id="dbody"></div></dialog>
 <script src="data.js"></script><script src="app.js"></script>
 </body></html>
