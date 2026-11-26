@@ -1,5 +1,3 @@
-@font-face{font-family:'Amiri';font-weight:400;font-display:swap;src:url(fonts/Amiri-400.ttf) format('truetype')}
-@font-face{font-family:'Amiri';font-weight:700;font-display:swap;src:url(fonts/Amiri-700.ttf) format('truetype')}
-@font-face{font-family:'Tajawal';font-weight:300;font-display:swap;src:url(fonts/Tajawal-300.ttf) format('truetype')}
-@font-face{font-family:'Tajawal';font-weight:500;font-display:swap;src:url(fonts/Tajawal-500.ttf) format('truetype')}
-@font-face{font-family:'Tajawal';font-weight:800;font-display:swap;src:url(fonts/Tajawal-800.ttf) format('truetype')}
+@font-face{font-family:'Amiri';font-weight:700;font-display:swap;src:url(Amiri-700.woff) format('woff')}
+@font-face{font-family:'Tajawal';font-weight:500;font-display:swap;src:url(Tajawal-500.woff) format('woff')}
+@font-face{font-family:'Tajawal';font-weight:800;font-display:swap;src:url(Tajawal-800.woff) format('woff')}
