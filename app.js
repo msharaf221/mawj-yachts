@@ -1,4 +1,4 @@
-const {whatsapp:_w}=window.MAWJ;const CFG=window.MAWJ_CONFIG,whatsapp=CFG.whatsapp||_w;
+const CFG=window.MAWJ_CONFIG;let whatsapp=CFG.whatsapp||window.MAWJ.whatsapp,SET={company:"موج",ip_handle:(CFG.instapay||{}).handle,ip_phone:(CFG.instapay||{}).phone,ip_name:(CFG.instapay||{}).name};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const fmt=n=>n.toLocaleString("ar-EG");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -8,6 +8,8 @@ const dateAr=v=>new Date(v+"T12:00").toLocaleDateString("ar-EG",{weekday:"long",
 let dateSel=today,guestsF=Math.max(1,+$("#f-guests").value||1),trips=[];
 $("#f-date").min=today;$("#f-date").value=today;
 $("#wa").href=`https://wa.me/${whatsapp}`;
+function applySet(x){SET=x;whatsapp=x.whatsapp||whatsapp;$("#wa").href=`https://wa.me/${whatsapp}`;$$("[data-brand]").forEach(e=>e.textContent=x.company);document.title=`${x.company} | رحلات اليخوت في مرسى مطروح`}
+API.getSettings().then(applySet).catch(()=>{});
 if(API.mode==="local")$("#demo-note").hidden=false;
 
 const departed=(y,date)=>{if(date!==today)return date<today;const [hh,mm]=y.time.split(":").map(Number),n=new Date();return n.getHours()*60+n.getMinutes()>=hh*60+mm};
@@ -43,7 +45,7 @@ const dlg=$("#dlg");$("#close").onclick=()=>{dlg.close();render()};
 dlg.addEventListener("click",e=>{if(e.target===dlg){dlg.close();render()}});
 function openTrip(y){
   const date=dateSel,l=y.seats_left;let n=Math.min(Math.max(guestsF,1),l),step=0,bk=null,busy=false;
-  const ip=CFG.instapay||{};
+  const ip={handle:SET.ip_handle,phone:SET.ip_phone,name:SET.ip_name};
   $("#dbody").innerHTML=`<div class="dh"><img src="${y.img}" alt="" style="object-position:${y.pos}"></div>
   <div class="dp"><h2>${y.name}</h2><div class="muted">${y.type} - ${dateAr(date)} - الساعة ${y.time} - ${fmt(y.hours)} ساعات</div>
   <div class="bar"><i class="on"></i><i></i><i></i></div>

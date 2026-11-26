@@ -11,11 +11,17 @@ const newCode=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=="x"?r:r&3|8).toString(16)});
 
 /* compress screenshot to a small JPEG blob */
-async function shrink(file){
-  const bmp=await createImageBitmap(file);const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+async function shrink(file,max=1280,q=.78){
+  const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
   const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-  return new Promise(r=>c.toBlob(r,"image/jpeg",.78));
+  return new Promise(r=>c.toBlob(r,"image/jpeg",q));
 }
+
+/* company settings: defaults come from config.js until the owner saves real ones in the dashboard */
+const DEF={company:"موج",whatsapp:C.whatsapp||"",ip_handle:(C.instapay||{}).handle||"",ip_phone:(C.instapay||{}).phone||"",ip_name:(C.instapay||{}).name||""};
+const waNum=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="2"+d;else if(d&&!d.startsWith("20"))d="20"+d;return d};
+const cleanSet=s=>({company:(s.company||"").trim()||DEF.company,whatsapp:waNum(s.whatsapp),ip_handle:(s.ip_handle||"").trim(),ip_phone:(s.ip_phone||"").replace(/\s/g,""),ip_name:(s.ip_name||"").trim()});
+const isPlaceholder=s=>!s.whatsapp||s.whatsapp==="201000000000"||!s.ip_phone||s.ip_phone==="01000000000";
 
 /* ---------------- Supabase ---------------- */
 let session=null;try{session=JSON.parse(localStorage.getItem("mawj_sess")||"null")}catch(e){}
@@ -36,6 +42,7 @@ const sb={
   mode:"supabase",
   async getTrips(date){return call("/rest/v1/rpc/get_trips",{method:"POST",body:JSON.stringify({p_date:date})})},
   async createBooking(b){const r=await call("/rest/v1/rpc/create_booking",{method:"POST",body:JSON.stringify({p_yacht:b.yacht_id,p_date:b.date,p_seats:b.seats,p_name:b.name,p_phone:normPhone(b.phone)})});return Array.isArray(r)?r[0]:r},
+  async getSettings(){try{const r=await call("/rest/v1/rpc/get_settings",{method:"POST",body:"{}"});const x=Array.isArray(r)?r[0]:r;return x?{...DEF,...x}:DEF}catch(e){return DEF}},
   async attachProof(id,code,file){
     const blob=await shrink(file),path=`${id}/${Date.now()}.jpg`;
     const r=await fetch(`${U}/storage/v1/object/proofs/${path}`,{method:"POST",headers:{apikey:C.anonKey,Authorization:"Bearer "+C.anonKey,"Content-Type":"image/jpeg"},body:blob});
@@ -51,6 +58,11 @@ const sb={
     async listYachts(){return call("/rest/v1/yachts?select=*&order=sort.asc,created_at.asc",{},true)},
     async saveYacht(y){const body={name:y.name,type:y.type,time:y.time,hours:+y.hours,capacity:+y.capacity,price:+y.price,img:y.img,pos:y.pos||"50% 50%",stops:y.stops||"",about:y.about||"",feat:y.feat||[],active:y.active!==false,sort:+y.sort||0};
       if(y.id)await call(`/rest/v1/yachts?id=eq.${y.id}`,{method:"PATCH",body:JSON.stringify(body)},true);else await call("/rest/v1/yachts",{method:"POST",body:JSON.stringify(body)},true)},
+    async saveSettings(x){const v=cleanSet(x);await call("/rest/v1/settings?id=eq.1",{method:"PATCH",body:JSON.stringify({company:v.company,whatsapp:v.whatsapp,ip_handle:v.ip_handle,ip_phone:v.ip_phone,ip_name:v.ip_name,updated_at:new Date().toISOString()})},true)},
+    async uploadYachtImage(file){const blob=await shrink(file,1400,.8),name=`${uuid()}.jpg`;
+      const r=await fetch(`${U}/storage/v1/object/yachts/${name}`,{method:"POST",headers:{apikey:C.anonKey,Authorization:"Bearer "+(session?session.access_token:C.anonKey),"Content-Type":"image/jpeg"},body:blob});
+      if(r.status===401||r.status===403)throw err("AUTH","انتهت الجلسة");if(!r.ok)throw err("UPLOAD","تعذر رفع الصورة");
+      return `${U}/storage/v1/object/public/yachts/${name}`},
     async proofUrl(path){const r=await call(`/storage/v1/object/sign/proofs/${path}`,{method:"POST",body:JSON.stringify({expiresIn:600})},true);return U+"/storage/v1"+r.signedURL}
   }
 };
@@ -74,6 +86,7 @@ const local={
     if(y.capacity-taken(y.id,b.date)<b.seats)throw err("FULL","الأماكن المتبقية أقل من المطلوب");
     const r={id:uuid(),code:newCode(),yacht_id:y.id,trip_date:b.date,seats:b.seats,name:b.name,phone:ph,total:b.seats*y.price,status:"pending",proof:null,created:Date.now()};
     all.push(r);LS.set("mawj_bookings",all);return{id:r.id,code:r.code,total:r.total}},
+  async getSettings(){return{...DEF,...LS.get("mawj_settings",{})}},
   async attachProof(id,code,file){const blob=await shrink(file);const data=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
     const all=LS.get("mawj_bookings",[]),b=all.find(x=>x.id===id&&x.code===code&&x.status==="pending");if(!b)throw err("HTTP","الحجز غير موجود");b.proof=data;LS.set("mawj_bookings",all)},
   admin:{
@@ -84,9 +97,11 @@ const local={
     async setStatus(id,status){const all=LS.get("mawj_bookings",[]);const b=all.find(x=>x.id===id);if(b){b.status=status;LS.set("mawj_bookings",all)}},
     async listYachts(){return yachtsL()},
     async saveYacht(y){const all=yachtsL();if(y.id){const i=all.findIndex(x=>x.id===y.id);all[i]={...all[i],...y,price:+y.price,capacity:+y.capacity,hours:+y.hours}}else all.push({...y,id:uuid(),price:+y.price,capacity:+y.capacity,hours:+y.hours,pos:"50% 50%",sort:all.length,active:true,feat:y.feat||[],stops:y.stops||"",about:y.about||""});LS.set("mawj_yachts",all)},
+    async saveSettings(x){LS.set("mawj_settings",cleanSet(x))},
+    async uploadYachtImage(file){const blob=await shrink(file,1000,.74);return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)})},
     async proofUrl(path){const id=path.replace("local:","");return(LS.get("mawj_bookings",[]).find(b=>b.id===id)||{}).proof}
   }
 };
 window.API=real?sb:local;
-window.API.util={ymd,normPhone};
+window.API.util={ymd,normPhone,waNum,isPlaceholder};
 })();

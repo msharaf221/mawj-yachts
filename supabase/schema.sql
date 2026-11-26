@@ -116,6 +116,35 @@ drop policy if exists proofs_owner_read on storage.objects;
 create policy proofs_upload on storage.objects for insert to anon, authenticated with check (bucket_id = 'proofs');
 create policy proofs_owner_read on storage.objects for select to authenticated using (bucket_id = 'proofs');
 
+-- Company settings (one row). Visitors read it through get_settings(); only the owner can change it, from the dashboard.
+create table if not exists public.settings (
+  id int primary key default 1 check (id = 1),
+  company text not null default 'موج',
+  whatsapp text not null default '201000000000',
+  ip_handle text not null default '',
+  ip_phone text not null default '',
+  ip_name text not null default '',
+  updated_at timestamptz not null default now()
+);
+insert into public.settings (id) values (1) on conflict (id) do nothing;
+alter table public.settings enable row level security;
+drop policy if exists owner_all_settings on public.settings;
+create policy owner_all_settings on public.settings for all to authenticated using (true) with check (true);
+create or replace function public.get_settings()
+returns table (company text, whatsapp text, ip_handle text, ip_phone text, ip_name text)
+language sql stable security definer set search_path = public as $$
+  select s.company, s.whatsapp, s.ip_handle, s.ip_phone, s.ip_name from settings s where s.id = 1;
+$$;
+revoke all on function public.get_settings() from public;
+grant execute on function public.get_settings() to anon, authenticated;
+
+-- Public bucket for yacht photos (owner uploads from the dashboard, 3 MB, images only).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('yachts', 'yachts', true, 3145728, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 3145728, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+drop policy if exists yachts_owner_write on storage.objects;
+create policy yachts_owner_write on storage.objects for all to authenticated using (bucket_id = 'yachts') with check (bucket_id = 'yachts');
+
 -- Demo yachts (edit prices later from the dashboard). Remove this block if you add your own.
 insert into public.yachts (name, type, time, hours, capacity, price, img, pos, stops, about, feat, sort)
 select * from (values
