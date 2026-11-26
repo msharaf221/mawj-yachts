@@ -152,3 +152,12 @@ dialog input,dialog select{background:#fff;color:var(--ink);border:1px solid #d9
 }
 @media(hover:none){.card:hover .ph img{transform:none}.pk:hover{transform:none}}
 .stp{direction:ltr}
+
+/* compact story: one screen, auto-rotating scenes */
+.story{height:auto}
+.sticky{position:relative;height:78vh;height:78svh;min-height:420px;max-height:640px}
+.scenes{height:230px}
+.scene h2{font-size:clamp(40px,8vw,96px)}
+.dots{flex-direction:row;top:auto;bottom:22px;inset-inline-end:auto;inset-inline-start:7vw;transform:none}
+.dots i{cursor:pointer;width:26px;height:4px;border-radius:2px}.dots i.on{width:44px;height:4px}
+@media(max-width:760px){.sticky{height:68svh;min-height:380px;max-height:560px}.dots{display:flex!important;bottom:18px}.scenes{height:210px}}

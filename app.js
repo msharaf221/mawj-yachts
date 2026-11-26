@@ -68,15 +68,17 @@ function openTrip(y){
 /* hero + scroll effects */
 const hv=$("#hv"),sv=$("#sv");const saver=navigator.connection&&(navigator.connection.saveData||/2g/.test(navigator.connection.effectiveType||""));const noVid=reduce||saver;if(noVid){hv.removeAttribute("autoplay");hv.pause();hv.removeAttribute("src");$$("source",hv).forEach(s=>s.remove());hv.load()}
 const topEl=$("#top"),prog=$("#prog"),story=$("#story"),scenes=$$(".scene"),dots=$$(".dots i");
-let ticking=false,lastScene=-1;
+let ticking=false,lastScene=0,inView=false;
+function show(s){lastScene=s;scenes.forEach((e,i)=>e.classList.toggle('on',i===s));dots.forEach((e,i)=>e.classList.toggle('on',i===s))}
+dots.forEach((d,i)=>d.onclick=()=>show(i));
+setInterval(()=>{if(inView&&!reduce)show((lastScene+1)%scenes.length)},3200);
 function onScroll(){
   const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
   prog.style.width=(y/h*100)+"%";topEl.classList.toggle("solid",y>60);
   if(y<innerHeight*1.2){hv.style.transform=`scale(${1+y/innerHeight*.15}) translateY(${y*.15}px)`;$(".hero-in").style.transform=`translateY(${y*.25}px)`;$(".hero-in").style.opacity=Math.max(0,1-y/(innerHeight*.9))}
-  const r=story.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
-  if(r.top<innerHeight&&r.bottom>0){sv.style.transform=`scale(${1.05+p*.2})`;if(sv.paused&&!noVid)sv.play().catch(()=>{})}else if(!sv.paused)sv.pause();
-  const s=Math.min(scenes.length-1,Math.floor(p*scenes.length));
-  if(s!==lastScene){lastScene=s;scenes.forEach((e,i)=>e.classList.toggle("on",i===s));dots.forEach((e,i)=>e.classList.toggle("on",i===s))}
+  const r=story.getBoundingClientRect(),vis=r.top<innerHeight&&r.bottom>0;
+  if(vis){const p=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight+r.height)));sv.style.transform=`scale(${1.05+p*.12})`;if(sv.paused&&!noVid)sv.play().catch(()=>{})}else if(!sv.paused)sv.pause();
+  inView=vis;
   ticking=false;
 }
 addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
