@@ -51,7 +51,7 @@ $("#bks").onclick=async e=>{const b=e.target.closest("button[data-a]");if(!b)ret
   b.disabled=true;try{await A.setStatus(id,a);toast("تم");await load()}catch(er){if(!authFail(er))b.disabled=false}};
 $("#lb").onclick=()=>$("#lb").hidden=true;
 /* yachts: photo = your own upload or one of the bundled photos */
-const IMGS=[["media/b3.jpg","يخت أبيض"],["media/b6.jpg","مركب شراعي"],["media/b1.jpg","قارب سريع"],["media/b4.jpg","مارينا"],["media/b5.jpg","يخت رمادي"]];
+const IMGS=[["media/b3.webp","يخت أبيض"],["media/b6.webp","مركب شراعي"],["media/b1.webp","قارب سريع"],["media/b4.webp","مارينا"],["media/b5.webp","يخت رمادي"]];
 const upIc=`<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>`;
 function yform(y){const img=y.img||IMGS[0][0],mine=!IMGS.some(([v])=>v===img);
  return `<div class="yc ${y.active===false?"off":""}" data-id="${y.id||""}" data-img="${esc(img)}">
